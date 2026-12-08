@@ -1,0 +1,59 @@
+name: vimaru-news
+
+services:
+  auth-service:
+    build: ./auth-service
+    image: vimaru-auth-service:1.0
+    container_name: vimaru-auth
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      JWT_SECRET: ${JWT_SECRET:-vimaru-jwt-secret-change-me}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build: ./backend
+    image: vimaru-backend:1.0
+    container_name: vimaru-backend
+    restart: unless-stopped
+    environment:
+      PORT: 4000
+      DATA_DIR: /app/data
+      JWT_SECRET: ${JWT_SECRET:-vimaru-jwt-secret-change-me}
+    ports:
+      - "4000:4000"
+    volumes:
+      - news-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:4000/api}
+        VITE_AUTH_BASE_URL: ${VITE_AUTH_BASE_URL:-http://localhost:5000/api}
+    image: vimaru-frontend:1.0
+    container_name: vimaru-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+
+volumes:
+  news-data:
