@@ -1,3 +1,5 @@
+# check=skip=SecretsUsedInArgOrEnv
+# (VITE_AUTH_BASE_URL chỉ là địa chỉ URL công khai, không phải bí mật)
 # Giai đoạn 1: build React bằng Vite
 FROM node:20-alpine AS build
 
