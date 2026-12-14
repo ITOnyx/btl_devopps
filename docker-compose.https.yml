@@ -1,0 +1,36 @@
+# Lop phu cho Muc 5 (tuy chon, diem cong reverse proxy/HTTPS):
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+# Caddy nhan cong 80/443, tu xin chung chi HTTPS cho DOMAIN.
+# Ba service khong mo cong ra ngoai nua, chi Caddy goi toi qua mang noi bo.
+# Trong .env dat: DOMAIN=ten-mien-cua-ban
+#                 VITE_API_BASE_URL=https://ten-mien-cua-ban/api
+#                 VITE_AUTH_BASE_URL=https://ten-mien-cua-ban/api
+services:
+  auth-service:
+    ports: !reset []
+
+  backend:
+    ports: !reset []
+
+  frontend:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: vimaru-caddy
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Can dat DOMAIN trong .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+
+volumes:
+  caddy-data:
+  caddy-config:
