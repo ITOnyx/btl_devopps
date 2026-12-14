@@ -23,3 +23,6 @@ Thumbs.db
 
 # Tài liệu nội bộ của giảng viên (không công khai)
 docs/loi-giai.*
+
+# Vite cache
+.vite/

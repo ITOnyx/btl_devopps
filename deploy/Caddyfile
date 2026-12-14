@@ -1,0 +1,23 @@
+# Reverse proxy + HTTPS tu dong (Let's Encrypt) cho Muc 5 - phan diem cong.
+# Mot ten mien duy nhat, phan luong theo duong dan:
+#   /api/auth/*  -> auth-service:5000
+#   /api/*       -> backend:4000
+#   con lai      -> frontend:80
+{$DOMAIN} {
+	encode gzip
+
+	handle /api/auth/* {
+		reverse_proxy auth-service:5000
+	}
+	handle /api/* {
+		reverse_proxy backend:4000
+	}
+	handle {
+		reverse_proxy frontend:80
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
